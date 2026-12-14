@@ -1,0 +1,64 @@
+{% set versions = {
+    "8.11.0": "66ae1b8e029a1a4a4d1c06e85bceecfc74c824d1d30a7f63e8b12f10122bbf33"
+} %}
+
+{% set version = environ.get('COMMIT_VERSION', None) %}
+{% set version = version or versions.keys()|first %}
+{% set version = version|string %}
+{% set root = root if root else "0" %}
+
+build:
+  number: 0
+  string: "root{{ root.replace('.', '') }}"
+  skip: true  # [win]
+  ignore_prefix_files:
+    - lib/*.pcm
+
+package:
+  name: {{ environ.get('ANACONDA_PACKAGE', "edm4eic")|string|lower }}
+  version: {{ environ.get('ANACONDA_VERSION', version)|replace("-", ".") }}
+
+source:
+  url: https://github.com/eic/EDM4eic/archive/refs/tags/v{{ version }}.tar.gz
+  {% if versions.get(version, None) %}
+  sha256: {{ versions.get(version) }}
+  {% endif %}
+
+requirements:
+  build:
+    - {{ compiler('cxx') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cmake
+    - make
+  host:
+    - podio * root{{ root.replace('.', '') }}
+    - edm4hep * root{{ root.replace('.', '') }}
+    - jinja2
+    - pyyaml
+  run:
+    - podio * root{{ root.replace('.', '') }}
+    - edm4hep * root{{ root.replace('.', '') }}
+
+test:
+  commands:
+    - test -f ${PREFIX}/lib/libedm4eic.so        # [linux]
+    - test -f ${PREFIX}/lib/libedm4eic.dylib     # [osx]
+    - test -f ${PREFIX}/include/edm4eic/ReconstructedParticle.h
+    - test -f ${PREFIX}/lib/EDM4EIC/EDM4EICConfig.cmake || test -f ${PREFIX}/lib/cmake/EDM4EIC/EDM4EICConfig.cmake
+
+about:
+  home: https://github.com/eic/EDM4eic
+  license: LGPL-3.0-only
+  license_file: LICENSE
+  summary: "EIC event data model, built on EDM4hep and podio."
+  description: |
+    EDM4eic is the event data model of the Electron-Ion Collider
+    software stack. It extends EDM4hep with EIC-specific datatypes
+    (reconstructed clusters, tracks, particles, PID and associations)
+    and is generated with podio.
+  dev_url: https://github.com/eic/EDM4eic
+
+extra:
+  recipe-maintainers:
+    - meiyasan

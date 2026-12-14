@@ -1,0 +1,43 @@
+# python pinned to match ROOT's own build (6.38 -> 3.12); without
+# this, conda-build tries conda-forge's global default python matrix
+# and any slot ROOT wasn't built for is unsatisfiable under strict
+# channel priority.
+python:
+  - "3.12"
+
+c_stdlib:
+  - sysroot                    # [linux]
+  - macosx_deployment_target   # [osx]
+
+c_stdlib_version:              # [unix]
+  - 2.17                       # [linux]
+  - 11.0                       # [osx]
+
+# 6.36 dropped: 6.36.04 was only ever published for linux-64 (no
+# linux-aarch64 build), so this variant slot was unconditionally
+# unsatisfiable on arm64.
+root:
+  - 6.38
+
+# ---- Compiler floor (ABI)
+# Pin the compiler major instead of inheriting conda-build's "newest
+# available". Unpinned, each rebuild silently takes whatever conda-forge
+# shipped most recently -- that is how minio-cpp moved from GCC 15 to 16
+# between two rebuilds and stopped compiling, GCC 16 defaulting to C++20
+# where a defaulted constructor stops a struct being an aggregate.
+# 14 is the oldest major still current for both linux-64 and
+# linux-aarch64; binaries built against libstdcxx 14 keep running on
+# newer runtimes, while the reverse fails on missing GLIBCXX symbols.
+# A floor, not a ceiling: raise it per-package for sources that really
+# need a newer toolchain.
+# NB this pins the *ABI*. It only fixes the C++ *dialect* as a side
+# effect (14 defaults to gnu++17); source that requires a particular
+# standard should set CMAKE_CXX_STANDARD explicitly as well.
+c_compiler_version:    # [linux]
+  - 14                       # [linux]
+cxx_compiler_version:  # [linux]
+  - 14                       # [linux]
+libgcc_version:        # [linux]
+  - 14.*                     # [linux]
+libstdcxx_version:     # [linux]
+  - 14.*                     # [linux]
