@@ -42,8 +42,7 @@ requirements:
 
 test:
   commands:
-    - test -f ${PREFIX}/lib/libedm4eic.so        # [linux]
-    - test -f ${PREFIX}/lib/libedm4eic.dylib     # [osx]
+    - test -f ${PREFIX}/lib/libedm4eic.so
     - test -f ${PREFIX}/include/edm4eic/ReconstructedParticle.h
     - test -f ${PREFIX}/lib/EDM4EIC/EDM4EICConfig.cmake || test -f ${PREFIX}/lib/cmake/EDM4EIC/EDM4EICConfig.cmake
 
